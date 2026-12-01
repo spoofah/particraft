@@ -16,8 +16,8 @@ whatever order the frames come in.
 
 ## Features
 
-Items marked † use host features that EffectCraft 0.24.1 and 0.25.1 don't offer yet; see
-[On EffectCraft 0.24.1 and 0.25.1](#on-effectcraft-0241-and-0251) for what they do there.
+Items marked † use host features that EffectCraft 0.24.1 to 0.26.0 don't offer yet; see
+[On EffectCraft 0.24.1 to 0.26.0](#on-effectcraft-0241-to-0260) for what they do there.
 
 - **Emitters:** Point, Box, Sphere, Layer (emits from a layer's pixels, takes their colour, and can
   turn their colour into size, velocity or rotation), Light(s)†, Text/Mask outlines or fills, and 3D
@@ -58,6 +58,18 @@ Rendering (Motion Blur). They show as twirl-downs where the host groups them†,
 PartiCraft is a native program, so it isn't in EffectCraft's Plug-in Library, which carries
 WebAssembly plug-ins only.
 
+**Quickest, with every feature (Windows):** download
+[EffectCraft 0.26.0 (patched)](https://github.com/spoofah/effectcraft/releases/tag/v0.26.0-patched),
+an unofficial portable build of EffectCraft 0.26.0 with the host features the † items need and
+PartiCraft already in its `helpers` folder. Unzip it, run `effectcraft.exe`, choose **Effect ▸
+Scan for Effect Helpers** and apply **Simulation ▸ PartiCraft**. It isn't made by the EffectCraft
+team and isn't code-signed; its source is the
+[`patched-v0.26.0`](https://github.com/spoofah/effectcraft/tree/patched-v0.26.0) branch.
+
+The projects of the feature demo are in [`demo/`](demo), for both builds.
+
+**Into an official EffectCraft:**
+
 1. Download `effectcraft-helper-particraft.exe` (Windows x64) or `effectcraft-helper-particraft`
    (Linux x64) from the [latest release](https://github.com/spoofah/particraft/releases/latest)
    and check it against `SHA256SUMS`.
@@ -67,25 +79,35 @@ WebAssembly plug-ins only.
 3. Start EffectCraft and choose **Effect ▸ Scan for Effect Helpers**. To start helpers every time
    EffectCraft launches, set the environment variable `EFFECTCRAFT_HELPERS=1`.
 4. Apply **Simulation ▸ PartiCraft** to a solid.
+5. Run [`PartiCraft Keep Animating.jsx`](scripts/PartiCraft%20Keep%20Animating.jsx) with
+   **File ▸ Scripts ▸ Run Script File…** so the particles move: see
+   [the first point below](#on-effectcraft-0241-to-0260).
+   Run it again after adding PartiCraft to more layers.
 
 Releases have Windows x64 and Linux x64 builds. The Linux build renders the same frames as the
 Windows one in EffectCraft's command-line renderer on Ubuntu (under WSL); the Linux desktop app
 hasn't been tried yet. On macOS, build it from source (below); that build hasn't been tested.
 
-## On EffectCraft 0.24.1 and 0.25.1
+## On EffectCraft 0.24.1 to 0.26.0
 
-Everything not marked † works fully in EffectCraft 0.24.1 and 0.25.1. Three things to know:
+This is about the official builds; none of it applies to the
+[patched 0.26.0](https://github.com/spoofah/effectcraft/releases/tag/v0.26.0-patched).
+Everything not marked † works fully in EffectCraft 0.24.1, 0.25.1 and 0.26.0. Three things to know:
 
 - **A layer with nothing animated freezes.** EffectCraft reuses a layer's frame when none of its
-  properties change, so the particles stop on their first frame. Give the layer one thing that
-  changes every frame: the expression `time*0.001` on Physics ▸ Air Turbulence ▸ Evolution
-  Offset does it without changing the look.
+  properties change, and it has no way for a helper effect to say its frames differ. So a
+  PartiCraft layer with no keyframes or expressions stops on its first frame, which is often
+  empty: the particles never appear, a burst never explodes. `PartiCraft Keep Animating.jsx` fixes
+  every PartiCraft layer in the project (or only the selected layers) by putting the expression
+  `value + time*1e-6` on Physics ▸ Air Turbulence ▸ Evolution Offset, which changes every frame
+  without changing the look. You can also add that expression by hand. Keyframes elsewhere on the
+  layer aren't enough: between and after them nothing changes, and the frame freezes there.
 - **Work at 32 bits per channel for dense Add.** At 8 or 16 bits, where many Add particles overlap
   the light clips to white; at 32 bits it keeps its colour and builds smoothly.
 - **The † features need more from the host than these versions give a helper.** There, PartiCraft
   falls back as follows:
 
-| Feature | On 0.24.1 and 0.25.1 |
+| Feature | On 0.24.1 to 0.26.0 |
 |---|---|
 | Drawing through the comp camera, depth of field, camera motion blur | The comp's default view, sharp. |
 | Lighting | Off: particles keep their own colours. |

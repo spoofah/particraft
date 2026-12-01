@@ -28,6 +28,9 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
+        with:
+          path: repo
       - uses: actions/download-artifact@v4
         with:
           merge-multiple: true
@@ -35,7 +38,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           chmod +x effectcraft-helper-particraft
-          sha256sum effectcraft-helper-particraft.exe effectcraft-helper-particraft > SHA256SUMS
+          cp "repo/scripts/PartiCraft Keep Animating.jsx" PartiCraft.Keep.Animating.jsx
+          sha256sum effectcraft-helper-particraft.exe effectcraft-helper-particraft PartiCraft.Keep.Animating.jsx > SHA256SUMS
           gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" \
-            effectcraft-helper-particraft.exe effectcraft-helper-particraft SHA256SUMS \
+            effectcraft-helper-particraft.exe effectcraft-helper-particraft PartiCraft.Keep.Animating.jsx SHA256SUMS \
             --title "PartiCraft ${GITHUB_REF_NAME#v}" --notes "See the README for installation."
